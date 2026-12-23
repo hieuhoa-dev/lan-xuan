@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4c552" />
+    <meta name="description" content="Rủ bạn cùng múa lân trên mai hoa thung: một người đầu, một người đuôi." />
+    <title>Lân Xuân</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23cf3520' stroke='%231f1813' stroke-width='3'/><circle cx='16' cy='16' r='6' fill='%23f0ad1e'/></svg>" />
+  </head>
+  <body data-screen="home">
+    <canvas id="stage" aria-label="Sân múa lân"></canvas>
+
+    <main id="home" class="screen">
+      <h1>Lân Xuân</h1>
+      <p class="lead">Một người múa đầu, một người múa đuôi, cùng nhảy qua hàng cọc để hái lộc đầu năm.</p>
+      <form id="enter" autocomplete="off">
+        <label for="name">Tên của bạn</label>
+        <input id="name" maxlength="16" placeholder="Khách" enterkeyhint="go" />
+        <button class="btn big" id="solo" type="submit">Chơi với máy</button>
+        <button class="btn alt" id="create" type="button">Tạo phòng</button>
+        <div class="join">
+          <label for="code">Mã phòng</label>
+          <input id="code" maxlength="5" placeholder="VD: K7M2P" autocapitalize="characters" spellcheck="false" />
+          <button class="btn alt" id="join" type="button">Vào phòng</button>
+        </div>
+      </form>
+      <button class="link" data-help type="button">Cách chơi</button>
+    </main>
+
+    <main id="lobby" class="screen">
+      <header>
+        <h2 id="lobby-title">Phòng</h2>
+        <button class="btn alt" id="share" type="button">Chép link mời</button>
+      </header>
+      <p class="hint">Chọn chỗ của bạn. Chỗ trống sẽ do máy múa.</p>
+      <div id="seats"></div>
+      <div id="settings">
+        <fieldset id="set-lions"><legend>Số lân</legend></fieldset>
+        <fieldset id="set-level"><legend>Máy chơi</legend></fieldset>
+      </div>
+      <footer>
+        <button class="btn big" id="start" type="button">Vào trận</button>
+        <p id="waiting">Chờ chủ phòng bắt đầu.</p>
+        <button class="link" data-help type="button">Cách chơi</button>
+        <button class="link" data-leave type="button">Rời phòng</button>
+      </footer>
+    </main>
+
+    <section id="hud" aria-label="Trong trận">
+      <div id="progress"></div>
+      <div id="labels" aria-hidden="true"></div>
+      <div id="count" aria-live="assertive"></div>
+      <div id="toast" aria-live="polite"></div>
+      <div id="controls">
+        <p id="turn"></p>
+        <div class="row">
+          <button class="dir" data-dir="-1" type="button" aria-label="Hướng trái"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" /></svg></button>
+          <svg id="drum" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="skin" cx="100" cy="100" r="62" />
+            <circle class="pulse" cx="100" cy="100" r="62" />
+            <path class="rail" />
+            <path class="zone" />
+            <path class="fill" />
+            <path class="needle" />
+            <text x="100" y="108" id="drum-text"></text>
+          </svg>
+          <button class="dir" data-dir="1" type="button" aria-label="Hướng phải"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8z" /></svg></button>
+        </div>
+      </div>
+      <details id="emotes"><summary>Nói nhanh</summary><div></div></details>
+    </section>
+
+    <main id="results" class="screen">
+      <div id="scroll"><span></span></div>
+      <h2 id="result-title"></h2>
+      <table>
+        <thead><tr><th>Đội</th><th>Giờ về</th><th>Lì xì</th><th>Đúng nhịp</th><th>Điểm</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <footer>
+        <button class="btn big" id="again" type="button">Chơi lại</button>
+        <button class="btn alt" id="to-lobby" type="button">Đổi chỗ</button>
+        <p id="waiting2">Chờ chủ phòng chơi tiếp.</p>
+        <button class="link" data-leave type="button">Rời phòng</button>
+      </footer>
+    </main>
+
+    <button id="mute" type="button" aria-label="Âm thanh"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path class="wave" d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12" /><path class="cross" d="m16 9 6 6m0-6-6 6" /></svg></button>
+    <p id="net" role="status"></p>
+
+    <dialog id="help">
+      <h2>Cách chơi</h2>
+      <ol>
+        <li><b>Giữ rồi thả để nhảy.</b> Giữ phím cách, hoặc chạm giữ màn hình. Thả khi vạch đỏ nằm trong vùng xanh trên mặt trống.</li>
+        <li><b>Chọn hướng.</b> Bấm A, D hoặc vuốt ngang trong lúc giữ. Đầu lân chọn cọc, đuôi phải bước theo đúng cọc đầu vừa rời.</li>
+        <li><b>Thay phiên nhau.</b> Đầu nhảy một bước, đuôi nhảy một bước. Có thể lấy đà sẵn khi bạn mình còn đang bay.</li>
+        <li><b>Theo nhịp trống.</b> Thả đúng lúc vòng chạm mặt trống. Đúng nhịp bốn lần liền thì lân bay nhanh và dễ đáp hơn.</li>
+        <li><b>Hái lộc.</b> Ở cọc cuối, đuôi giữ để nâng, đầu chạm khi chùm lộc đung đưa vào giữa.</li>
+      </ol>
+      <form method="dialog"><button class="btn big">Đã hiểu</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
